@@ -72,6 +72,9 @@ public class SecurityConfig {
                                 "/api/users/find-password","/api/users/update-profile","/api/search/**",
                                 "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html","/ws/**").permitAll()
 
+                        // /api/crowd/{projectId} 아래 permitAll보다 먼저 검증되어야 함 (liked가 projectId 자리와 겹침)
+                        .requestMatchers(HttpMethod.GET, "/api/crowd/liked").access(profileCompleteAuthorizationManager)
+
                         .requestMatchers(HttpMethod.GET, "/api/auction", "/api/auction/{auctionId}",
                                 "/api/crowd","/api/crowd/{projectId}").permitAll()
 
@@ -112,7 +115,15 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("https://ddip-web.vercel.app", "http://localhost:3000"));
+        // 운영 프론트(Vercel) + 로컬 개발.
+        // allowCredentials(true) 와 함께 쓰려면 와일드카드는 Origins 가 아닌 OriginPatterns 로 지정해야 한다.
+        config.setAllowedOriginPatterns(List.of(
+                "https://ddip-web.vercel.app",
+                "https://ddip-eight.vercel.app",
+                // Vercel 프리뷰/개별 배포 URL (kanghanseo2015-4052 스코프)
+                "https://ddip-*-kanghanseo2015-4052s-projects.vercel.app",
+                "http://localhost:3000"
+        ));
         config.setAllowCredentials(true);
         config.setMaxAge(3600L);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));

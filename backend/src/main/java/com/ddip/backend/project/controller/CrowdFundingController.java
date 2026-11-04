@@ -1,5 +1,6 @@
 package com.ddip.backend.project.controller;
 
+import com.ddip.backend.project.dto.project.LikeResponseDto;
 import com.ddip.backend.project.dto.project.ProjectDetailResponseDto;
 import com.ddip.backend.project.dto.project.ProjectResponseDto;
 import com.ddip.backend.project.dto.project.ProjectRequestDto;
@@ -132,6 +133,63 @@ public class CrowdFundingController {
     public ResponseEntity<List<ProjectResponseDto>> getAllCrowdFunding(){
         List<ProjectResponseDto> allProjects = projectQueryService.getAllProjects();
         return ResponseEntity.ok(allProjects);
+    }
+
+    /**
+     * 프로젝트 찜(좋아요) 토글 API
+     *
+     * @param customUserDetails 인증된 사용자 정보
+     * @param projectId 대상 프로젝트 ID
+     * @return 토글 후 찜 상태와 찜 수
+     */
+    @PostMapping("/{projectId}/like")
+    @Operation(summary = "프로젝트 찜 토글", description = "프로젝트를 찜하거나 찜을 해제합니다.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "토글 성공"),
+            @ApiResponse(responseCode = "401", description = "인증 필요"),
+            @ApiResponse(responseCode = "404", description = "프로젝트를 찾을 수 없음")
+    })
+    public ResponseEntity<LikeResponseDto> toggleLike(@AuthenticationPrincipal CustomUserDetails customUserDetails,
+                                                        @PathVariable Long projectId) {
+        Long userId = customUserDetails.getUserId();
+        return ResponseEntity.ok(projectService.toggleLike(projectId, userId));
+    }
+
+    /**
+     * 프로젝트 찜 상태 조회 API
+     *
+     * @param customUserDetails 인증된 사용자 정보
+     * @param projectId 대상 프로젝트 ID
+     * @return 현재 찜 상태와 찜 수
+     */
+    @GetMapping("/{projectId}/like")
+    @Operation(summary = "프로젝트 찜 상태 조회", description = "현재 사용자의 프로젝트 찜 상태를 조회합니다.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "조회 성공"),
+            @ApiResponse(responseCode = "401", description = "인증 필요"),
+            @ApiResponse(responseCode = "404", description = "프로젝트를 찾을 수 없음")
+    })
+    public ResponseEntity<LikeResponseDto> getLikeStatus(@AuthenticationPrincipal CustomUserDetails customUserDetails,
+                                                           @PathVariable Long projectId) {
+        Long userId = customUserDetails.getUserId();
+        return ResponseEntity.ok(projectService.getLikeStatus(projectId, userId));
+    }
+
+    /**
+     * 내가 찜한 프로젝트 목록 조회 API
+     *
+     * @param customUserDetails 인증된 사용자 정보
+     * @return 찜한 프로젝트 목록
+     */
+    @GetMapping("/liked")
+    @Operation(summary = "찜한 프로젝트 목록 조회", description = "현재 사용자가 찜한 프로젝트 목록을 조회합니다.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "조회 성공"),
+            @ApiResponse(responseCode = "401", description = "인증 필요")
+    })
+    public ResponseEntity<List<ProjectResponseDto>> getLikedProjects(@AuthenticationPrincipal CustomUserDetails customUserDetails) {
+        Long userId = customUserDetails.getUserId();
+        return ResponseEntity.ok(projectQueryService.getLikedProjects(userId));
     }
 
 }
