@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Getter;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 @Getter
 @Builder
@@ -40,7 +41,8 @@ public class ProjectCriteriaDto {
         // endAt이 null이거나 이미 지난 경우 방어 처리 (urgency = 최솟값)
         long daysLeft = 1L;
         if (project.getEndAt() != null) {
-            long remaining = LocalDate.now().until(project.getEndAt()).getDays();
+            // Period.getDays() 는 '일' 성분만 돌려주므로(45일 → 1개월 14일 → 14) 전체 일수로 계산한다
+            long remaining = ChronoUnit.DAYS.between(LocalDate.now(), project.getEndAt());
             daysLeft = Math.max(remaining, 1);
         }
         double achievement = project.getTargetAmount() == 0 ? 0

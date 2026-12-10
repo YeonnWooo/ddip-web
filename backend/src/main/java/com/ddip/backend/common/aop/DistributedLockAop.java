@@ -10,6 +10,8 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.lang.reflect.Method;
@@ -18,6 +20,9 @@ import java.lang.reflect.Method;
 @Aspect
 @Component
 @RequiredArgsConstructor
+// 트랜잭션 인터셉터보다 바깥에서 락을 잡는다. 순서가 정해지지 않으면 클래스 레벨 @Transactional 이 먼저 열려
+// 락 대기 중인 요청들이 DB 커넥션을 점유하고, 락 보유자는 REQUIRES_NEW 커넥션을 얻지 못해 leaseTime 까지 멈춘다.
+@Order(Ordered.HIGHEST_PRECEDENCE)
 public class DistributedLockAop {
 
     private static final String REDISSON_LOCK_PREFIX = "RLOCK_";
